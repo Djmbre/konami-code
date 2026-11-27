@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Défi 19 – Better than Hadouken !</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a1446; --panel: #261c63; --line: #4d41b0;
+    --red: #e2323a; --red-d: #8f1a20; --grey: #c4c1b8; --grey-d: #7d7a72;
+    --yellow: #ffd24a; --ink: #f4f0ff;
+    --pixel: "Press Start 2P", "Courier New", monospace;
+    --text: "Space Grotesk", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(ellipse at 50% -10%, #3a2d9a 0%, var(--bg) 60%);
+    background-attachment: fixed;
+    color: var(--ink); font-family: var(--text); line-height: 1.6; overflow-x: hidden;
+  }
+  /* quadrillage pixel */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; opacity: .5;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 40px 40px; opacity: .18;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 84px 20px 80px; text-align: center; }
+
+  /* HUD vies */
+  .hud {
+    position: fixed; top: 16px; right: 16px; z-index: 20; display: flex; gap: 10px; align-items: center;
+    background: var(--panel); border: 2px solid var(--line); border-radius: 999px; padding: 10px 16px;
+    font-family: var(--pixel); font-size: .6rem; cursor: default; transition: transform .2s, border-color .2s;
+  }
+  .hud:hover { transform: scale(1.08); border-color: var(--yellow); }
+  .hud .heart { color: var(--red); font-size: .9rem; transition: transform .2s; }
+  .hud:hover .heart { animation: beat .6s infinite; }
+  .hud.gain .heart { animation: beat .4s 6; }
+  @keyframes beat { 50% { transform: scale(1.4); } }
+
+  /* Titre */
+  h1 { font-family: var(--pixel); font-size: clamp(1.2rem, 4.6vw, 2.3rem); line-height: 1.7; margin: 0 0 18px; color: var(--yellow); text-shadow: 3px 3px 0 var(--red); }
+  .w { display: inline-block; white-space: nowrap; margin: 0 .25em; }
+  .ch { display: inline-block; cursor: default; animation: drop .7s cubic-bezier(.34,1.56,.64,1) backwards; transition: transform .25s cubic-bezier(.34,1.56,.64,1), color .2s; }
+  .ch:hover { transform: translateY(-10px) rotate(-6deg); color: #fff; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-60px) rotate(12deg); } }
+  .sub { max-width: 56ch; margin: 0 auto 44px; color: #cfc8ff; font-size: 1.05rem; }
+
+  /* Manette */
+  .nes {
+    width: min(560px, 94vw); margin: 0 auto; padding: 14px; border-radius: 16px; background: var(--grey);
+    box-shadow: 0 10px 0 var(--grey-d), 0 30px 50px rgba(0,0,0,.45);
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .nes:hover { transform: translateY(-4px) rotate(-.6deg); }
+  .face { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; background: #1c1c21; border-radius: 10px; padding: 22px 14px; gap: 8px; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); justify-content: center; }
+  .hub { grid-area: 2/2; background: #3a3a44; }
+  .k {
+    font-family: var(--pixel); border: 0; cursor: pointer; color: #cfcfe0; background: #3a3a44;
+    transition: transform .12s, box-shadow .12s, background .12s, filter .12s;
+  }
+  .k:hover { filter: brightness(1.35); transform: translateY(-2px); }
+  .k:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  .dpad .k { font-size: .7rem; border-radius: 4px; }
+  .dpad .u { grid-area: 1/2; border-radius: 6px 6px 0 0; } .dpad .l { grid-area: 2/1; border-radius: 6px 0 0 6px; }
+  .dpad .r { grid-area: 2/3; border-radius: 0 6px 6px 0; } .dpad .d { grid-area: 3/2; border-radius: 0 0 6px 6px; }
+  .mid { text-align: center; }
+  .mid .logo { font-family: var(--pixel); font-size: .55rem; color: var(--red); margin-bottom: 14px; }
+  .pills { display: flex; gap: 10px; justify-content: center; }
+  .pills div { display: grid; gap: 6px; justify-items: center; font-family: var(--pixel); font-size: .4rem; color: var(--red); }
+  .pills i { display: block; width: 38px; height: 12px; border-radius: 6px; background: var(--grey); transition: transform .15s; }
+  .pills div:hover i { transform: scaleX(1.12); }
+  .ab { display: flex; gap: 12px; justify-content: center; }
+  .ab .k { width: 56px; height: 56px; border-radius: 50%; background: var(--red); color: #fff; font-size: .8rem; box-shadow: 0 6px 0 var(--red-d); }
+  .ab .k:hover { box-shadow: 0 8px 0 var(--red-d); transform: translateY(-3px); }
+  .k.down { transform: translateY(3px) scale(.95); background: var(--yellow); color: #1c1c21; filter: none; }
+  .ab .k.down { transform: translateY(6px); box-shadow: 0 0 0 var(--red-d); }
+
+  /* Séquence */
+  .seq { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 34px; }
+  .slot {
+    width: 46px; height: 46px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 8px;
+    background: var(--panel); font-family: var(--pixel); font-size: .85rem; color: var(--ink); opacity: .6;
+    transition: transform .2s cubic-bezier(.34,1.56,.64,1), background .2s, color .2s, opacity .2s;
+  }
+  .slot:hover { transform: translateY(-5px) rotate(-4deg); opacity: 1; }
+  .slot.hidden-key { color: transparent; }
+  .slot.on { opacity: 1; background: var(--yellow); color: #1c1c21; border-color: #fff; animation: pop .3s; }
+  @keyframes pop { 50% { transform: scale(1.3); } }
+  .seq.miss { animation: wiggle .4s; }
+  @keyframes wiggle { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 26px; }
+  .btn {
+    font-family: var(--pixel); font-size: .6rem; padding: 14px 16px; cursor: pointer; color: var(--ink);
+    background: var(--panel); border: 2px solid var(--yellow); border-radius: 8px; box-shadow: 4px 4px 0 var(--red);
+    transition: transform .12s, box-shadow .12s, background .12s, color .12s;
+  }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--red); background: var(--yellow); color: #1c1c21; }
+  .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--red); }
+  .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  #hint { min-height: 1.7em; margin: 18px auto 0; max-width: 52ch; color: #cfc8ff; }
+
+  /* Cartes */
+  .cards { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 64px; text-align: left; perspective: 900px; }
+  .card {
+    --mx: 50%; --my: 50%; --rx: 0deg; --ry: 0deg; position: relative; padding: 22px; border-radius: 16px;
+    background: radial-gradient(260px circle at var(--mx) var(--my), rgba(255,210,74,.18), transparent 60%), var(--panel);
+    border: 2px solid var(--line); transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform .15s, border-color .25s, box-shadow .25s;
+  }
+  .card:hover { border-color: var(--yellow); box-shadow: 0 18px 40px rgba(0,0,0,.4); }
+  .card .ico { font-size: 1.8rem; display: inline-block; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+  .card:hover .ico { transform: scale(1.35) rotate(-12deg); }
+  .card h2 { font-family: var(--pixel); font-size: .7rem; line-height: 1.7; margin: 12px 0 8px; color: var(--yellow); }
+  .card p { margin: 0; font-size: .95rem; color: #d9d3ff; }
+  footer { margin-top: 56px; font-size: .85rem; color: #a79fe0; }
+
+  /* Mode secret */
+  body.konami {
+    --bg: #3b0a45; --panel: #55134f; --line: #ff7ab0; --yellow: #fff27a;
+    background: linear-gradient(180deg, #2a0a3d, #b3205a 60%, #ff8a3c); background-attachment: fixed;
+  }
+  body.konami::before { opacity: .3; animation: scroll 3s linear infinite; }
+  @keyframes scroll { to { background-position: 0 40px, 40px 0; } }
+  body.konami h1 { text-shadow: 3px 3px 0 #7a0f3f, 0 0 24px rgba(255,242,122,.6); }
+
+  .flash { position: fixed; inset: 0; background: #fff; z-index: 60; pointer-events: none; animation: flash .6s forwards; }
+  @keyframes flash { to { opacity: 0; } }
+  #secret { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; padding: 20px; background: rgba(10,4,20,.72); backdrop-filter: blur(4px); }
+  #secret.show { display: grid; }
+  #secret .box {
+    max-width: 470px; text-align: center; background: #1c1c21; border: 4px solid var(--yellow); border-radius: 16px;
+    padding: 30px 24px; box-shadow: 10px 10px 0 var(--red); animation: boxin .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes boxin { from { transform: scale(.5) rotate(-6deg); opacity: 0; } }
+  #secret h2 { font-family: var(--pixel); font-size: 1rem; line-height: 1.8; margin: 0 0 14px; color: var(--yellow); }
+  #secret p { margin: 0 0 22px; }
+
+  .drop { position: fixed; top: -50px; z-index: 40; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(115vh) rotate(540deg); } }
+  body.shake main { animation: shake .6s 2; }
+  @keyframes shake { 25% { transform: translateX(-9px) rotate(-.4deg); } 75% { transform: translateX(9px) rotate(.4deg); } }
+
+  @media (max-width: 520px) { .dpad { grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px); } .ab .k { width: 48px; height: 48px; } .face { padding: 16px 8px; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { animation: none !important; transition: none !important; }
+    .drop { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="hud" id="hud" title="Vies restantes"><span class="heart">♥</span><span>Vies ×<span id="lives">3</span></span></div>
+
+<main>
+  <h1 id="title">Better than Hadouken !</h1>
+  <p class="sub">Ce site cache un secret. Tape le code des joueurs des années 80 au clavier, ou clique sur la manette.</p>
+
+  <div class="nes" id="nes">
+    <div class="face">
+      <div class="dpad">
+        <button class="k u" data-k="up" aria-label="Haut">▲</button>
+        <button class="k l" data-k="left" aria-label="Gauche">◀</button>
+        <span class="hub"></span>
+        <button class="k r" data-k="right" aria-label="Droite">▶</button>
+        <button class="k d" data-k="down" aria-label="Bas">▼</button>
+      </div>
+      <div class="mid">
+        <div class="logo">Konami</div>
+        <div class="pills"><div><i></i>select</div><div><i></i>start</div></div>
+      </div>
+      <div class="ab">
+        <button class="k b" data-k="b" aria-label="B">B</button>
+        <button class="k a" data-k="a" aria-label="A">A</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="seq" id="seq" aria-label="Progression du code"></div>
+  <div class="tools">
+    <button class="btn" id="hintBtn" type="button">Indice</button>
+    <button class="btn" id="revealBtn" type="button">Afficher le code</button>
+    <button class="btn" id="soundBtn" type="button">Son : oui</button>
+  </div>
+  <p id="hint" role="status"></p>
+
+  <section class="cards">
+    <article class="card"><span class="ico">🕹️</span><h2>Pourquoi ce code ?</h2><p>Le Konami Code est né en 1986 dans <em>Gradius</em> pour obtenir tous les bonus d'un coup.</p></article>
+    <article class="card"><span class="ico">⚙️</span><h2>Comment ça marche</h2><p>Un compteur avance à chaque bonne touche. Une erreur le remet à zéro.</p></article>
+    <article class="card"><span class="ico">🎁</span><h2>Ce que tu gagnes</h2><p>Un message secret, un nouveau décor, une pluie d'icônes, une mélodie 8-bit et 30 vies.</p></article>
+  </section>
+  <footer>Retape le code pour revenir au décor d'origine.</footer>
+</main>
+
+<div id="secret" role="dialog" aria-modal="true" aria-labelledby="secretTitle">
+  <div class="box">
+    <h2 id="secretTitle">🎮 Niveau secret débloqué</h2>
+    <p>Bravo, tu as trouvé le Konami Code. Tu gagnes <strong>30 vies</strong> et tu es officiellement meilleur qu'un Hadouken.</p>
+    <button class="btn" id="closeBtn" type="button">Continuer</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const CODE = ["up","up","down","down","left","right","left","right","b","a"];
+  const LABEL = { up:"↑", down:"↓", left:"←", right:"→", b:"B", a:"A" };
+  const KEYMAP = { ArrowUp:"up", ArrowDown:"down", ArrowLeft:"left", ArrowRight:"right", b:"b", B:"b", a:"a", A:"a" };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+  const seqEl = $("seq"), secretEl = $("secret");
+  let pos = 0, revealed = false, sound = true, lives = 3;
+
+  // Titre : lettres animées
+  $("title").innerHTML = $("title").textContent.split(" ").map((w, wi, all) =>
+    `<span class="w">${[...w].map((c, i) =>
+      `<span class="ch" style="animation-delay:${(all.slice(0, wi).join("").length + i) * 45}ms">${c}</span>`).join("")}</span>`
+  ).join(" ");
+
+  // Cases de la séquence
+  const slots = CODE.map(k => {
+    const s = document.createElement("div");
+    s.className = "slot hidden-key"; s.textContent = LABEL[k]; seqEl.appendChild(s); return s;
+  });
+  function render() {
+    slots.forEach((s, i) => { s.classList.toggle("on", i < pos); s.classList.toggle("hidden-key", !revealed); });
+  }
+
+  // Sons 8-bit
+  let audio;
+  function ctx() { return audio = audio || new (window.AudioContext || window.webkitAudioContext)(); }
+  function beep(f, t, d, v = .07) {
+    try {
+      const a = ctx(), o = a.createOscillator(), g = a.createGain();
+      o.type = "square"; o.frequency.value = f;
+      g.gain.setValueAtTime(v, a.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t + d);
+      o.connect(g); g.connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + d);
+    } catch (e) {}
+  }
+  const jingle = () => [523,659,784,1047,784,1047,1319].forEach((f, i) => beep(f, i * .1, .12, .09));
+
+  // Animation des vies
+  function gainLives(n) {
+    const hud = $("hud"); hud.classList.add("gain");
+    const end = lives + n, id = setInterval(() => {
+      lives++; $("lives").textContent = lives;
+      if (lives >= end) { clearInterval(id); setTimeout(() => hud.classList.remove("gain"), 600); }
+    }, 60);
+  }
+
+  function rain() {
+    if (reduce) return;
+    const icons = ["🎮","👾","🍄","⭐","🪙","❤️","🕹️"];
+    for (let i = 0; i < 50; i++) {
+      const d = document.createElement("span");
+      d.className = "drop"; d.textContent = icons[Math.floor(Math.random() * icons.length)];
+      d.style.left = Math.random() * 100 + "vw"; d.style.fontSize = 18 + Math.random() * 28 + "px";
+      d.style.animationDuration = 2.2 + Math.random() * 2.6 + "s"; d.style.animationDelay = Math.random() * 1.2 + "s";
+      document.body.appendChild(d); setTimeout(() => d.remove(), 7000);
+    }
+  }
+
+  function activate() {
+    const on = document.body.classList.toggle("konami");
+    if (!on) return;
+    const f = document.createElement("div"); f.className = "flash"; document.body.appendChild(f); setTimeout(() => f.remove(), 700);
+    secretEl.classList.add("show"); $("closeBtn").focus();
+    if (sound) jingle();
+    rain(); gainLives(30);
+    if (!reduce) { document.body.classList.add("shake"); setTimeout(() => document.body.classList.remove("shake"), 1300); }
+  }
+
+  // Effet visuel d'appui sur la manette
+  function flashKey(k) {
+    document.querySelectorAll(`.nes [data-k="${k}"]`).forEach(b => {
+      b.classList.add("down"); setTimeout(() => b.classList.remove("down"), 140);
+    });
+  }
+
+  function press(k) {
+    flashKey(k);
+    const before = pos;
+    pos = (k === CODE[pos]) ? pos + 1 : (k === CODE[0] ? 1 : 0);
+    if (pos > before && sound) beep(400 + pos * 60, 0, .08);
+    if (pos === 0 && before > 0 && k !== CODE[0]) {
+      seqEl.classList.remove("miss"); void seqEl.offsetWidth; seqEl.classList.add("miss");
+      if (sound) beep(120, 0, .18, .09);
+    }
+    if (pos === CODE.length) { pos = 0; render(); activate(); return; }
+    render();
+  }
+
+  // Clavier
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { secretEl.classList.remove("show"); return; }
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = KEYMAP[e.key]; if (!k) return;
+    if (e.key.startsWith("Arrow")) e.preventDefault();
+    press(k);
+  });
+  document.querySelectorAll(".nes .k").forEach(b => b.addEventListener("click", () => press(b.dataset.k)));
+
+  // Boutons
+  $("hintBtn").onclick = () => $("hint").textContent = "Dix touches : quatre flèches (haut, haut, bas, bas), puis gauche-droite deux fois, et deux lettres pour finir.";
+  $("revealBtn").onclick = e => { revealed = !revealed; e.target.textContent = revealed ? "Masquer le code" : "Afficher le code"; render(); };
+  $("soundBtn").onclick = e => { sound = !sound; e.target.textContent = sound ? "Son : oui" : "Son : non"; };
+  $("closeBtn").onclick = () => secretEl.classList.remove("show");
+  secretEl.addEventListener("click", e => { if (e.target === secretEl) secretEl.classList.remove("show"); });
+
+  // Cartes : inclinaison 3D + halo qui suit la souris
+  if (!reduce) document.querySelectorAll(".card").forEach(c => {
+    c.addEventListener("pointermove", e => {
+      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      c.style.setProperty("--mx", x * 100 + "%"); c.style.setProperty("--my", y * 100 + "%");
+      c.style.setProperty("--rx", (y - .5) * -10 + "deg"); c.style.setProperty("--ry", (x - .5) * 10 + "deg");
+    });
+    c.addEventListener("pointerleave", () => { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
